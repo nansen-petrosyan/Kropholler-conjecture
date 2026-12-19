@@ -1,0 +1,6 @@
+name = "Kropholler"
+version = "1.0.0"
+defaultTargets = ["Kropholler"]
+
+[[lean_lib]]
+name = "Kropholler"
