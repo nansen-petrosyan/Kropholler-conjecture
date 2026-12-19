@@ -4,8 +4,7 @@ The two entry points in Kropholler/Printed.lean are
 `Kropholler.V19.theorem13` and `Kropholler.V19.corollary45`.
 Each takes `dd : Kropholler.V19.Theorem43` as a hypothesis. Its full definition is printed in audit.txt. This is an implication checked by Lean. The project does not prove the general Dicks–Dunwoody theorem.
 
-Reference manuscript: Nansen Petrosyan, Boundary rank, gate projections and the Kropholler conjecture, version 19. Manuscript SHA-256
-3cad1e115a405d55eaf5e44b1c0a185e6de2b47335613f96ffc77e6fad18328c
+Reference manuscript: Nansen Petrosyan, Boundary rank, gate projections and the Kropholler conjecture.
 
 ## Comparison with the manuscript
 
