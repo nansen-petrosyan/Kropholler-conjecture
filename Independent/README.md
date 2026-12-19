@@ -1,7 +1,6 @@
 # Independent proof of the Kropholler conjecture
 
-Reference manuscript: Nansen Petrosyan, Boundary rank, gate projections and the Kropholler conjecture, version 19. Manuscript SHA-256
-3cad1e115a405d55eaf5e44b1c0a185e6de2b47335613f96ffc77e6fad18328c
+Reference manuscript: Nansen Petrosyan, Boundary rank, gate projections and the Kropholler conjecture.
 
 **The main theorem and the right-invariant corollary are proved in Lean.** Start with Kropholler/Main.lean. The geometric and algebraic descriptions of the splitting share one tree, one oriented edge and the same edge stabiliser.
 
