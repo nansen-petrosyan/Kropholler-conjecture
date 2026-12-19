@@ -1,0 +1,313 @@
+def Kropholler.SmallCorners.{u} : {G : Type u} → [inst : Grp G] → Kropholler.Sub G → (G → Prop) → Prop :=
+fun {G} [Grp G] P B =>
+  ∀ (g : G) (E : G → Prop),
+    side B E →
+      ¬tr g E 1 →
+        ¬Pre P (conj g P) →
+          (¬Pre (conj g P) P → ∀ (D : G → Prop), side B D → ¬D g → RelFin (meet P (conj g P)) (inter D (tr g E))) ∧
+            (Pre (conj g P) P →
+              RelFin (meet P (conj g P)) (inter B (tr g E)) ∨ RelFin (meet P (conj g P)) (inter (compl B) (tr g E)))
+Kropholler.reduction.{u} {G : Type u} [Grp G] (S : List G) (gen : Generates S) (H : Kropholler.Sub G) (A : G → Prop)
+  (le : leftInv H A) (ri : rightInv H A) (al : almost H A) (pr : proper H A) :
+  ∃ P B, Admissible H A P B ∧ rightInv H B ∧ SmallCorners P B ∧ ∃ K, Intersection H K ∧ Comm P K
+'Kropholler.cosetCover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Kropholler.uniformCosetAlgebra' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Kropholler.Expansion.unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Kropholler.Expansion.lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Kropholler.Expansion.upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Kropholler.detection' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Kropholler.Profile.rank_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Kropholler.capacity_contradiction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Kropholler.Minimum.incomparable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Kropholler.Minimum.comparable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Kropholler.reduction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Kropholler.Corners.AtGate.approx' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Kropholler.Corners.eliminate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Kropholler.doubleBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Kropholler.Orientation.orbit_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Kropholler.Orientation.approximate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Kropholler.Orientation.Family.avoid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Kropholler.Seed.eliminate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Kropholler.survivors' depends on axioms: [propext, Classical.choice, Quot.sound]
+Kropholler.restricted.{u} {G : Type u} [Grp G] (S : List G) (gen : Generates S) (H : Kropholler.Sub G) (A : G → Prop)
+  (le : leftInv H A) (ri : rightInv H A) (al : almost H A) (pr : proper H A) :
+  ∃ P B cs,
+    Admissible H A P B ∧
+      rightInv H B ∧
+        (∃ K, Intersection H K ∧ Comm P K) ∧
+          (∀ (a : G) (X : (G → Prop) → Prop), Seed.Clear cs X → Seed.Clear cs (moveV B a X)) ∧
+            (∃ X, Seed.Clear cs X ∧ Orientation.FiniteOrbit (leftMoves H) X) ∧
+              Orientation.FiniteSet fun D => (∃ g, D = tr g B) ∧ Full cs B D
+'Kropholler.restricted' depends on axioms: [propext, Classical.choice, Quot.sound]
+Kropholler.dunwoodyRoller.{u} {G : Type u} [Grp G] (S : List G) (gen : Generates S) (H : Kropholler.Sub G)
+  (A : G → Prop) (ri : rightInv H A) (al : almost H A) (pr : proper H A) :
+  ∃ L C, Below L H ∧ leftInv L C ∧ rightInv H C ∧ almost L C ∧ proper L C
+'Kropholler.dunwoodyRoller' depends on axioms: [propext, Classical.choice, Quot.sound]
+structure Kropholler.OneEdge.{u, v} {G : Type u} [Grp G] {V : Type v} (T : Act G V) (x y : V) (H : Kropholler.Sub G) :
+  Prop
+number of parameters: 7
+fields:
+  Kropholler.OneEdge.connected : ∀ (C : Cuts.Cut V), (∀ (g : G), C (T.go g x) = C (T.go g y)) → ∀ (u v : V), C u = C v
+  Kropholler.OneEdge.bridge : ∃ C, C x ∧ ¬C y ∧ ∀ (g : G), C (T.go g x) ≠ C (T.go g y) → T.go g x = x ∧ T.go g y = y
+  Kropholler.OneEdge.moving : ∀ (u : V), (∀ (g : G), T.go g u = u) → False
+  Kropholler.OneEdge.elliptic : ∃ u, ∀ (g : G), g ∈ H → T.go g u = u
+constructor:
+  Kropholler.OneEdge.mk.{u, v} {G : Type u} [Grp G] {V : Type v} {T : Act G V} {x y : V} {H : Kropholler.Sub G}
+    (connected : ∀ (C : Cuts.Cut V), (∀ (g : G), C (T.go g x) = C (T.go g y)) → ∀ (u v : V), C u = C v)
+    (bridge : ∃ C, C x ∧ ¬C y ∧ ∀ (g : G), C (T.go g x) ≠ C (T.go g y) → T.go g x = x ∧ T.go g y = y)
+    (moving : ∀ (u : V), (∀ (g : G), T.go g u = u) → False) (elliptic : ∃ u, ∀ (g : G), g ∈ H → T.go g u = u) :
+    OneEdge T x y H
+def Kropholler.Amalgam.{w, u} : {G : Type u} →
+  [inst : Grp G] → Kropholler.Sub G → Kropholler.Sub G → Kropholler.Sub G → Prop :=
+fun {G} [Grp G] U W K =>
+  K = meet U W ∧
+    ¬Below U W ∧
+      ¬Below W U ∧
+        (∀ (C : Cuts.Cut G),
+            C 1 → (∀ (a k : G), k ∈ U → C a → C (a * k)) → (∀ (a k : G), k ∈ W → C a → C (a * k)) → ∀ (a : G), C a) ∧
+          ∀ (M : Type w) [inst_1 : Grp M] (f r : G → M),
+            OnSub U f →
+              OnSub W r → (∀ (k : G), k ∈ K → f k = r k) → UniqueHom fun F => ExtendsOn F U f ∧ ExtendsOn F W r
+def Kropholler.HNN.{w, u} : {G : Type u} → [inst : Grp G] → Kropholler.Sub G → Kropholler.Sub G → G → Prop :=
+fun {G} [Grp G] U K t =>
+  ¬t ∈ U ∧
+    K = meet U (conj t U) ∧
+      (∀ (C : Cuts.Cut G),
+          C 1 → (∀ (a k : G), k ∈ U → C a → C (a * k)) → (∀ (a : G), C (a * t) ↔ C a) → ∀ (a : G), C a) ∧
+        ∀ (M : Type w) [inst_1 : Grp M] (f : G → M) (s : M),
+          OnSub U f →
+            (∀ (k : G), k ∈ K → f k * s = s * f (Grp.inverse t * k * t)) → UniqueHom fun F => ExtendsOn F U f ∧ F t = s
+def Kropholler.OnSub.{u, w} : {G : Type u} →
+  [inst : Grp G] → {M : Type w} → [inst_1 : Grp M] → Kropholler.Sub G → (G → M) → Prop :=
+fun {G} [Grp G] {M} [Grp M] P f => f 1 = 1 ∧ ∀ (a b : G), a ∈ P → b ∈ P → f (a * b) = f a * f b
+def Kropholler.HomLaw.{u, w} : {G : Type u} → [inst : Grp G] → {M : Type w} → [inst : Grp M] → (G → M) → Prop :=
+fun {G} [Grp G] {M} [Grp M] F => F 1 = 1 ∧ ∀ (a b : G), F (a * b) = F a * F b
+def Kropholler.ExtendsOn.{u, w} : {G : Type u} →
+  [inst : Grp G] → {M : Type w} → (G → M) → Kropholler.Sub G → (G → M) → Prop :=
+fun {G} [Grp G] {M} F P f => ∀ (a : G), a ∈ P → F a = f a
+def Kropholler.UniqueHom.{u, w} : {G : Type u} →
+  [inst : Grp G] → {M : Type w} → [inst : Grp M] → ((G → M) → Prop) → Prop :=
+fun {G} [Grp G] {M} [Grp M] p => ∃ F, HomLaw F ∧ p F ∧ ∀ (L : G → M), HomLaw L → p L → L = F
+def Kropholler.Splitting.{w, u} : {G : Type u} → [inst : Grp G] → Kropholler.Sub G → Kropholler.Sub G → Prop :=
+fun {G} [Grp G] H K =>
+  ∃ V T x y,
+    OneEdge T x y H ∧
+      T.pairs.stab (x, y) = K ∧
+        (∀ (v : V), ∃ a, T.go a x = v ∨ T.go a y = v) ∧
+          ((¬∃ t, T.go t x = y) ∧ Amalgam (T.stab x) (T.stab y) K ∨ ∃ t, T.go t x = y ∧ HNN (T.stab x) K t)
+def Kropholler.TreeSplitting.{u} : {G : Type u} → [inst : Grp G] → Kropholler.Sub G → Kropholler.Sub G → Prop :=
+fun {G} [Grp G] H K => ∃ V T x y, OneEdge T x y H ∧ T.pairs.stab (x, y) = K
+def Kropholler.Generates.{u} : {G : Type u} → [inst : Grp G] → List G → Prop :=
+fun {G} [Grp G] S => ∀ (x : G), Word S x
+def Kropholler.proper.{u} : {G : Type u} → [inst : Grp G] → Kropholler.Sub G → (G → Prop) → Prop :=
+fun {G} [Grp G] H A => ¬RelFin H A ∧ ¬RelFin H fun x => ¬A x
+def Kropholler.almost.{u} : {G : Type u} → [inst : Grp G] → Kropholler.Sub G → (G → Prop) → Prop :=
+fun {G} [Grp G] H A => ∀ (s : G), RelFin H (delta s A)
+def Kropholler.Pre.{u} : {G : Type u} → [inst : Grp G] → Kropholler.Sub G → Kropholler.Sub G → Prop :=
+fun {G} [Grp G] P Q => ∃ fs, ∀ (x : G), x ∈ P → ∃ f, f ∈ fs ∧ f ∈ P ∧ lc Q f x
+def Kropholler.Comm.{u} : {G : Type u} → [inst : Grp G] → Kropholler.Sub G → Kropholler.Sub G → Prop :=
+fun {G} [Grp G] P Q => Pre P Q ∧ Pre Q P
+inductive Kropholler.Intersection.{u} : {G : Type u} → [inst : Grp G] → Kropholler.Sub G → Kropholler.Sub G → Prop
+number of parameters: 3
+constructors:
+Kropholler.Intersection.single : ∀ {G : Type u} [inst : Grp G] {H : Kropholler.Sub G} (g : G), Intersection H (conj g H)
+Kropholler.Intersection.both : ∀ {G : Type u} [inst : Grp G] {H P Q : Kropholler.Sub G},
+  Intersection H P → Intersection H Q → Intersection H (meet P Q)
+Kropholler.Cuts.tightAround.{u} {V : Type u} {R : Cuts.Graph V} (h : Cuts.Conn R) (n : Nat) (e : Cuts.Edge V) :
+  Orientation.FiniteSet fun A => Cuts.Tight R n A ∧ Cuts.bd R A e
+'Kropholler.Cuts.tightAround' depends on axioms: [propext, Classical.choice, Quot.sound]
+Kropholler.Walls.connected.{u} {V : Type u} {W : Walls V} (x : V) : Cuts.Conn W.link
+'Kropholler.Walls.connected' depends on axioms: [propext, Classical.choice, Quot.sound]
+Kropholler.Walls.finite_boundary.{u} {V : Type u} {W : Walls V} {A : Cuts.Cut V}
+  (fin : Orientation.FiniteSet fun B => W.has B ∧ Cuts.crosses A B) : Orientation.FiniteSet (Cuts.bd W.link (W.half A))
+'Kropholler.Walls.finite_boundary' depends on axioms: [propext, Classical.choice, Quot.sound]
+Kropholler.NestedData.centre.{u, v} {G : Type u} [Grp G] {V : Type v} {P H : Kropholler.Sub G} (d : NestedData G V P H)
+  (no : ∀ (D : Cuts.Cut V), d.disputed D → d.score D = d.score (compl D) → ¬d.reverses D) :
+  ∃ X, ∀ (h : G), h ∈ H → ⋯.act.go h X = X
+'Kropholler.NestedData.centre' depends on axioms: [propext, Classical.choice, Quot.sound]
+Kropholler.NestedData.tree.{u, v} {G : Type u} [Grp G] {V : Type v} {P H : Kropholler.Sub G} (d : NestedData G V P H) :
+  ∃ U T x y, OneEdge T x y H ∧ T.pairs.stab (x, y) = d.T.sets.stab d.A
+'Kropholler.NestedData.tree' depends on axioms: [propext, Classical.choice, Quot.sound]
+Kropholler.OneEdge.integrate.{u, v, w} {G : Type u} [Grp G] {V : Type v} {H : Kropholler.Sub G} {T : Act G V} {x y : V}
+  (h : OneEdge T x y H) {M : Type w} [Grp M] (f : G → M)
+  (coh : ∀ (a b : G), T.go a x = T.go b x → T.go a y = T.go b y → f a = f b) :
+  ∃ p, p x = 1 ∧ ∀ (a : G), p (T.go a y) = p (T.go a x) * f a
+'Kropholler.OneEdge.integrate' depends on axioms: [propext, Classical.choice, Quot.sound]
+Kropholler.OneEdge.amalgam.{u, v, u_1} {G : Type u} [Grp G] {V : Type v} {H : Kropholler.Sub G} {T : Act G V} {x y : V}
+  (h : OneEdge T x y H) (dis : ¬∃ t, T.go t x = y) : Amalgam (T.stab x) (T.stab y) (T.pairs.stab (x, y))
+'Kropholler.OneEdge.amalgam' depends on axioms: [propext, Classical.choice, Quot.sound]
+Kropholler.OneEdge.hnn.{u, v, u_1} {G : Type u} [Grp G] {V : Type v} {H : Kropholler.Sub G} {T : Act G V} {x y : V}
+  (h : OneEdge T x y H) {t : G} (ht : T.go t x = y) : HNN (T.stab x) (T.pairs.stab (x, y)) t
+'Kropholler.OneEdge.hnn' depends on axioms: [propext, Classical.choice, Quot.sound]
+Kropholler.Act.cosets.{u, v} {G : Type u} [Grp G] {V : Type v} (T : Act G V) (v : V) (a b : G) :
+  T.go a v = T.go b v ↔ lc (T.stab v) a b
+'Kropholler.Act.cosets' depends on axioms: [propext]
+Kropholler.bassSerre.{w, u} {G : Type u} [Grp G] {H K : Kropholler.Sub G} (s : TreeSplitting H K) : Splitting H K
+'Kropholler.bassSerre' depends on axioms: [propext, Classical.choice, Quot.sound]
+class Kropholler.Grp.{u} (G : Type u) : Type u
+number of parameters: 1
+parents:
+  Kropholler.Grp.toMul : Mul G
+  Kropholler.Grp.toOfNat : OfNat G 1
+fields:
+  Mul.mul : G → G → G
+  OfNat.ofNat : G
+  Kropholler.Grp.inverse : G → G
+  Kropholler.Grp.assoc : ∀ (a b c : G), a * b * c = a * (b * c)
+  Kropholler.Grp.unit : ∀ (a : G), 1 * a = a
+  Kropholler.Grp.inv_mul : ∀ (a : G), Grp.inverse a * a = 1
+constructor:
+  Kropholler.Grp.mk.{u} {G : Type u} [toMul : Mul G] [toOfNat : OfNat G 1] (inverse : G → G)
+    (assoc : ∀ (a b c : G), a * b * c = a * (b * c)) (unit : ∀ (a : G), 1 * a = a)
+    (inv_mul : ∀ (a : G), inverse a * a = 1) : Grp G
+field notation resolution order:
+  Kropholler.Grp, Mul, OfNat
+structure Kropholler.Sub.{u} (G : Type u) [Grp G] : Type u
+number of parameters: 2
+fields:
+  Kropholler.Sub.holds : G → Prop
+  Kropholler.Sub.id : self.holds 1
+  Kropholler.Sub.prod : ∀ {a b : G}, self.holds a → self.holds b → self.holds (a * b)
+  Kropholler.Sub.rev : ∀ {a : G}, self.holds a → self.holds (Grp.inverse a)
+constructor:
+  Kropholler.Sub.mk.{u} {G : Type u} [Grp G] (holds : G → Prop) (id : holds 1)
+    (prod : ∀ {a b : G}, holds a → holds b → holds (a * b)) (rev : ∀ {a : G}, holds a → holds (Grp.inverse a)) :
+    Kropholler.Sub G
+def Kropholler.Below.{u} : {G : Type u} → [inst : Grp G] → Kropholler.Sub G → Kropholler.Sub G → Prop :=
+fun {G} [Grp G] P Q => ∀ (x : G), x ∈ P → x ∈ Q
+def Kropholler.lc.{u} : {G : Type u} → [inst : Grp G] → Kropholler.Sub G → G → G → Prop :=
+fun {G} [Grp G] P g x => Grp.inverse g * x ∈ P
+def Kropholler.rc.{u} : {G : Type u} → [inst : Grp G] → Kropholler.Sub G → G → G → Prop :=
+fun {G} [Grp G] P g x => x * Grp.inverse g ∈ P
+def Kropholler.RelFin.{u} : {G : Type u} → [inst : Grp G] → Kropholler.Sub G → (G → Prop) → Prop :=
+fun {G} [Grp G] P A => ∃ fs, ∀ (x : G), A x → ∃ f, f ∈ fs ∧ rc P f x
+def Kropholler.leftInv.{u} : {G : Type u} → [inst : Grp G] → Kropholler.Sub G → (G → Prop) → Prop :=
+fun {G} [Grp G] H A => ∀ (h : G), h ∈ H → ∀ (x : G), A (h * x) ↔ A x
+def Kropholler.rightInv.{u} : {G : Type u} → [inst : Grp G] → Kropholler.Sub G → (G → Prop) → Prop :=
+fun {G} [Grp G] H A => ∀ (x h : G), h ∈ H → (A (x * h) ↔ A x)
+def Kropholler.delta.{u} : {G : Type u} → [inst : Grp G] → G → (G → Prop) → G → Prop :=
+fun {G} [Grp G] s B x => ¬(B x ↔ B (x * s))
+structure Kropholler.Act.{u, v} (G : Type u) [Grp G] (V : Type v) : Type (max u v)
+number of parameters: 3
+fields:
+  Kropholler.Act.go : G → V → V
+  Kropholler.Act.id : ∀ (x : V), self.go 1 x = x
+  Kropholler.Act.mul : ∀ (a b : G) (x : V), self.go (a * b) x = self.go a (self.go b x)
+constructor:
+  Kropholler.Act.mk.{u, v} {G : Type u} [Grp G] {V : Type v} (go : G → V → V) (id : ∀ (x : V), go 1 x = x)
+    (mul : ∀ (a b : G) (x : V), go (a * b) x = go a (go b x)) : Act G V
+'Kropholler.OneEdge.sep' depends on axioms: [propext, Quot.sound]
+'Kropholler.OneEdge.vertices' depends on axioms: [propext]
+def Kropholler.V19.Theorem43.{u} : Prop :=
+∀ (V : Type u) (R : Cuts.Graph V),
+  Cuts.Conn R →
+    (∀ (x : V), ¬R x x) →
+      (∀ (x y : V), R x y → R y x) →
+        ∀ (n : Nat),
+          0 < n →
+            ∃ F,
+              (∀ (A : Cuts.Cut V), F A → F (compl A)) ∧
+                (∀ (a : V → V), V19.graphAuto R a → ∀ (A : Cuts.Cut V), F A → F fun x => A (a x)) ∧
+                  (∀ (A B : Cuts.Cut V), F A → F B → ¬Cuts.crosses A B) ∧
+                    (∀ (A : Cuts.Cut V),
+                        F A →
+                          (∃ x, A x) ∧
+                            (∃ x, ¬A x) ∧
+                              V19.connectedSide R A ∧
+                                V19.connectedSide R (compl A) ∧
+                                  Orientation.FiniteSet (V19.out R A) ∧ cardS (V19.out R A) ≤ n) ∧
+                      ∀ (D : Cuts.Cut V),
+                        (∃ x, D x) →
+                          (∃ x, ¬D x) →
+                            Orientation.FiniteSet (V19.out R D) →
+                              cardS (V19.out R D) ≤ n → ∃ l, (∀ (C : Cuts.Cut V), C ∈ l → F C) ∧ D = V19.parity l
+def Kropholler.V19.graphAuto.{v} : {V : Type v} → Cuts.Graph V → (V → V) → Prop :=
+fun {V} R a => (∃ b, (∀ (v : V), a (b v) = v) ∧ ∀ (v : V), b (a v) = v) ∧ ∀ (x y : V), R (a x) (a y) ↔ R x y
+def Kropholler.V19.connectedSide.{v} : {V : Type v} → Cuts.Graph V → Cuts.Cut V → Prop :=
+fun {V} R A => ∀ (B : Cuts.Cut V), Cuts.splits A B → ∃ e, Cuts.bd R B e ∧ A e.fst ∧ A e.snd
+def Kropholler.V19.out.{v} : {V : Type v} → Cuts.Graph V → Cuts.Cut V → Cuts.Edge V → Prop :=
+fun {V} R A e => R e.fst e.snd ∧ A e.fst ∧ ¬A e.snd
+def Kropholler.V19.parity.{v} : {V : Type v} → List (Cuts.Cut V) → Cuts.Cut V :=
+fun {V} x =>
+  List.brecOn x fun x f =>
+    (match (motive := (x : List (Cuts.Cut V)) → List.below x → Cuts.Cut V) x with
+      | [] => fun x x => False
+      | A :: l => fun x => symmDiff A x.1)
+      f
+def Kropholler.V19.DD.{u, v} : {G : Type u} → [inst : Grp G] → {V : Type v} → Symmetry G V → Prop :=
+fun {G} [Grp G] {V} T =>
+  ∀ (n : Nat),
+    0 < n →
+      ∃ F,
+        (∀ (A : Cuts.Cut V), F A → F (compl A)) ∧
+          (∀ (g : G) (A : Cuts.Cut V), F A → F (T.sets.go g A)) ∧
+            (∀ (A B : Cuts.Cut V), F A → F B → ¬Cuts.crosses A B) ∧
+              (∀ (A : Cuts.Cut V), F A → V19.boundedTight T.adj n A) ∧
+                ∀ (D : Cuts.Cut V),
+                  (∃ x, D x) →
+                    (∃ x, ¬D x) →
+                      Orientation.FiniteSet (Cuts.bd T.adj D) →
+                        cardS (Cuts.bd T.adj D) ≤ n → ∃ l, (∀ (C : Cuts.Cut V), C ∈ l → F C) ∧ D = V19.parity l
+Kropholler.V19.specialise43.{u} {G : Type u} [Grp G] (dd : V19.Theorem43) : V19.DicksDunwoody G
+'Kropholler.V19.specialise43' depends on axioms: [propext, Classical.choice, Quot.sound]
+Kropholler.V19.chooseSide.{v} {V : Type v} {J : Cuts.Ideal V} (l : List (Cuts.Cut V)) (p : Cuts.Deep J (V19.parity l)) :
+  ∃ A, A ∈ l ∧ Cuts.Deep J A
+'Kropholler.V19.chooseSide' depends on axioms: [propext, Classical.choice, Quot.sound]
+Kropholler.V19.through.{v} {V : Type v} {R : Cuts.Graph V} (c : Cuts.Conn R) (n : Nat) (e : Cuts.Edge V) :
+  Orientation.FiniteSet fun A => V19.boundedTight R n A ∧ Cuts.bd R A e
+'Kropholler.V19.through' depends on axioms: [propext, Classical.choice, Quot.sound]
+Kropholler.V19.viaDD.{u, v} {G : Type u} [Grp G] {V : Type v} {P H : Kropholler.Sub G} (T : Symmetry G V)
+  (dd : V19.DD T) (o : G → V) (eq : ∀ (a b : G), o (a * b) = T.go a (o b))
+  (fin : Orientation.FiniteSet fun v => ∃ h, h ∈ H ∧ o h = v)
+  (edges : ∀ (e : Cuts.Edge V), T.adj e.fst e.snd → ∃ a, Comm (T.pairs.stab e) (conj a P)) (J : Cuts.Ideal V)
+  (small : ∀ (C : Cuts.Cut V), (dustIdeal P o).small C → J.small C) (D : Cuts.Cut V) (deep : Cuts.Deep J D)
+  (f : Orientation.FiniteSet (Cuts.bd T.adj D)) : Nonempty (NestedData G V P H)
+'Kropholler.V19.viaDD' depends on axioms: [propext, Classical.choice, Quot.sound]
+Kropholler.V19.boundedAgreement.{u, v} {G : Type u} [Grp G] {V : Type v} {T : Act G V} {D : Cuts.Cut V}
+  (f : V19.finiteSep T D) (v : V) (b : Nat) (h : ∀ (g : G), V19.dist T D v (T.go g v) ≤ b) :
+  ∃ S,
+    Orientation.FiniteSet S ∧ ∀ (a c : G), ¬S (T.sets.go a D) → ¬S (T.sets.go c D) → T.sets.go a D v = T.sets.go c D v
+'Kropholler.V19.boundedAgreement' depends on axioms: [propext, Classical.choice, Quot.sound]
+Kropholler.V19.unbounded.{u, v} {G : Type u} [Grp G] {V : Type v} {P : Kropholler.Sub G} {T : Act G V} {D : Cuts.Cut V}
+  (f : V19.finiteSep T D) (v : V) (le : Pre (T.sets.stab D) P) (pr : proper P fun g => D (T.go g v)) (b : Nat) :
+  ∃ g, b < V19.dist T D v (T.go g v)
+'Kropholler.V19.unbounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+Kropholler.V19.deepOrbit.{u, v} {G : Type u} [Grp G] {V : Type v} {P : Kropholler.Sub G} {T : Act G V} {D : Cuts.Cut V}
+  (f : V19.finiteSep T D) (v : V) (le : Pre (T.sets.stab D) P) (pr : proper P fun g => D (T.go g v)) :
+  Cuts.Deep (V19.bounded T D v) D
+'Kropholler.V19.deepOrbit' depends on axioms: [propext, Classical.choice, Quot.sound]
+Kropholler.V19.smallBound.{u, v} {G : Type u} [Grp G] {V : Type v} {P : Kropholler.Sub G} {T : Act G V} {D : Cuts.Cut V}
+  (f : V19.finiteSep T D) (v z : V) (ht : Orientation.FiniteSet fun w => ∃ p, p ∈ P ∧ T.go p z = w) (A : Cuts.Cut V)
+  (k : (dustIdeal P fun g => T.go g v).small A) : (V19.bounded T D v).small A
+'Kropholler.V19.smallBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+Kropholler.V19.systemU.{u} {G : Type u} [Grp G] {P : Kropholler.Sub G} {B : Cuts.Cut G} (cs : List (Seed P B))
+  (le : leftInv P B) (ai : almost P B) (X : V19.U cs) (pr : proper P (recut X.val B)) :
+  System (V19.onU cs le ai) (V19.restrictSide cs B)
+'Kropholler.V19.systemU' depends on axioms: [propext, Classical.choice, Quot.sound]
+Kropholler.V19.stabiliserU.{u} {G : Type u} [Grp G] {P : Kropholler.Sub G} {B : Cuts.Cut G} (cs : List (Seed P B))
+  (le : leftInv P B) (ai : almost P B) {S : List G} (gen : Generates S) (pr : proper P B) (X : V19.U cs)
+  (r : proper P (recut X.val B)) : Pre ((V19.onU cs le ai).sets.stab (V19.restrictSide cs B)) P
+'Kropholler.V19.stabiliserU' depends on axioms: [propext, Classical.choice, Quot.sound]
+Kropholler.V19.crossesU.{u} {G : Type u} [Grp G] {P : Kropholler.Sub G} {B : Cuts.Cut G} (cs : List (Seed P B))
+  (le : leftInv P B) (ai : almost P B) (fin : Orientation.FiniteSet fun E => (∃ g, E = tr g B) ∧ Full cs B E) :
+  Orientation.FiniteSet fun E =>
+    sides (V19.onU cs le ai) (V19.restrictSide cs B) E ∧ Cuts.crosses (V19.restrictSide cs B) E
+'Kropholler.V19.crossesU' depends on axioms: [propext, Classical.choice, Quot.sound]
+Kropholler.V19.dualTree.{u} {G : Type u} [Grp G] {P H : Kropholler.Sub G} {V : Type u} {T : Act G V} {A : Cuts.Cut V}
+  (dd : V19.DicksDunwoody G) (s : System T A) (x : V) (le : Below P (T.sets.stab A)) (pre : Pre (T.sets.stab A) P)
+  (pr : proper P fun a => A (T.go a x)) (fin : Orientation.FiniteSet fun v => ∃ h, h ∈ H ∧ T.go h x = v)
+  (cross : Orientation.FiniteSet fun E => s.walls.has E ∧ Cuts.crosses A E) : ∃ K, TreeSplitting H K ∧ Comm K P
+'Kropholler.V19.dualTree' depends on axioms: [propext, Classical.choice, Quot.sound]
+Kropholler.V19.fromU.{u} {G : Type u} [Grp G] {P H : Kropholler.Sub G} (dd : V19.DicksDunwoody G) {S : List G}
+  (gen : Generates S) {B : Cuts.Cut G} {cs : List (Seed P B)} (le : leftInv P B) (ai : almost P B) (pr : proper P B)
+  (ri : rightInv H B) (X : V19.U cs) (h : Orientation.FiniteOrbit (leftMoves H) X.val)
+  (fin : Orientation.FiniteSet fun E => (∃ g, E = tr g B) ∧ Full cs B E) : ∃ K, TreeSplitting H K ∧ Comm K P
+'Kropholler.V19.fromU' depends on axioms: [propext, Classical.choice, Quot.sound]
+Kropholler.V19.theorem13.{w, u} {G : Type u} [Grp G] (dd : V19.Theorem43) (S : List G) (gen : Generates S)
+  (H : Kropholler.Sub G) (A : G → Prop) (le : leftInv H A) (ri : rightInv H A) (al : almost H A) (pr : proper H A) :
+  ∃ K L, Splitting H K ∧ Intersection H L ∧ Comm K L
+'Kropholler.V19.theorem13' depends on axioms: [propext, Classical.choice, Quot.sound]
+Kropholler.V19.corollary45.{w, u} {G : Type u} [Grp G] (dd : V19.Theorem43) (S : List G) (gen : Generates S)
+  (H : Kropholler.Sub G) (A : G → Prop) (ri : rightInv H A) (al : almost H A) (pr : proper H A) :
+  ∃ K P, Splitting H K ∧ Below P H ∧ Comm K P
+'Kropholler.V19.corollary45' depends on axioms: [propext, Classical.choice, Quot.sound]
